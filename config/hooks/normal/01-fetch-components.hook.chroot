@@ -12,7 +12,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     ca-certificates locales tzdata ethtool iftop bmon mtr \
     htop iotop sysstat procps rsyslog nftables fail2ban snmp snmpd \
     libsnmp-dev libnl-3-dev libnl-route-3-dev systemd-sysv \
-    parted dosfstools grub-efi-amd64 grub-pc-bin uuid-runtime
+    parted dosfstools grub-efi-amd64 grub-pc-bin uuid-runtime shc
 
 cd /tmp
 wget -q https://go.dev/dl/go1.24.0.linux-amd64.tar.gz
@@ -41,6 +41,18 @@ if [ -d /tmp/floofos-core ]; then
     cp -r /tmp/floofos-core/root/.bashrc /root/.bashrc 2>/dev/null || true
     cp -r /tmp/floofos-core/root/.bash_aliases /root/.bash_aliases 2>/dev/null || true
     rm -rf /tmp/floofos-core
+fi
+
+mkdir -p /usr/sbin
+if [ -f /usr/local/bin/vpp-auto-config.sh ]; then
+    shc -f /usr/local/bin/vpp-auto-config.sh -o /usr/sbin/vpp-auto-config
+    chmod +x /usr/sbin/vpp-auto-config
+    rm -f /usr/local/bin/vpp-auto-config.sh /usr/local/bin/vpp-auto-config.sh.x.c
+fi
+if [ -f /usr/local/bin/vpp-dpdk-bind.sh ]; then
+    shc -f /usr/local/bin/vpp-dpdk-bind.sh -o /usr/sbin/vpp-dpdk-bind
+    chmod +x /usr/sbin/vpp-dpdk-bind
+    rm -f /usr/local/bin/vpp-dpdk-bind.sh /usr/local/bin/vpp-dpdk-bind.sh.x.c
 fi
 
 git clone --depth 1 https://github.com/floof-os/floofos-cli.git /tmp/floofos-cli 2>/dev/null || true
