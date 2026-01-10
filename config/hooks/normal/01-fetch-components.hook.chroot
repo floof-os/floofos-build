@@ -45,12 +45,12 @@ fi
 
 mkdir -p /usr/sbin
 if [ -f /usr/local/bin/vpp-auto-config.sh ]; then
-    shc -f /usr/local/bin/vpp-auto-config.sh -o /usr/sbin/vpp-auto-config
+    shc -r -f /usr/local/bin/vpp-auto-config.sh -o /usr/sbin/vpp-auto-config
     chmod +x /usr/sbin/vpp-auto-config
     rm -f /usr/local/bin/vpp-auto-config.sh /usr/local/bin/vpp-auto-config.sh.x.c
 fi
 if [ -f /usr/local/bin/vpp-dpdk-bind.sh ]; then
-    shc -f /usr/local/bin/vpp-dpdk-bind.sh -o /usr/sbin/vpp-dpdk-bind
+    shc -r -f /usr/local/bin/vpp-dpdk-bind.sh -o /usr/sbin/vpp-dpdk-bind
     chmod +x /usr/sbin/vpp-dpdk-bind
     rm -f /usr/local/bin/vpp-dpdk-bind.sh /usr/local/bin/vpp-dpdk-bind.sh.x.c
 fi
