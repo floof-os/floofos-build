@@ -26,7 +26,9 @@ docker run --privileged --rm \
 
 VERSION="1.0"
 ARCH="amd64"
-ISO_NAME="FloofOS-${VERSION}-${ARCH}.iso"
+BUILD_DATE=$(date +%Y%m%d)
+FULL_VERSION="FloofOS-${VERSION}-${BUILD_DATE}"
+ISO_NAME="${FULL_VERSION}-${ARCH}.iso"
 
 if [ -f floofos-core-amd64.hybrid.iso ]; then
     mv floofos-core-amd64.hybrid.iso "$ISO_NAME"
@@ -35,6 +37,7 @@ if [ -f floofos-core-amd64.hybrid.iso ]; then
     md5sum "$ISO_NAME" > "${ISO_NAME}.md5"
     echo ""
     echo "Build Complete!"
+    echo "  Version:  $FULL_VERSION"
     echo "  ISO:      $ISO_NAME"
     echo "  Size:     $(du -h "$ISO_NAME" | cut -f1)"
     echo "  SHA256:   $(cat "${ISO_NAME}.sha256" | cut -d' ' -f1)"
