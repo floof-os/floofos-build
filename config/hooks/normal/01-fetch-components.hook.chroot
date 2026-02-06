@@ -133,6 +133,13 @@ usermod -aG bird,vpp root 2>/dev/null || true
 
 chmod 0440 /etc/sudoers.d/* 2>/dev/null || true
 
+pathvector generate 2>/dev/null || true
+
+cat > /etc/pathvector.yml << 'EOF'
+kernel:
+  learn: true
+EOF
+
 systemctl enable netns-dataplane rsyslog ssh-dataplane bird-dataplane vpp-dpdk-bind vpp-auto-config vpp floofos-boot-banner 2>/dev/null || true
 
 for svc in NetworkManager systemd-networkd bird snmpd nftables; do
