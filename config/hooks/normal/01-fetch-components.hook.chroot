@@ -125,7 +125,7 @@ sed -i 's/^PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
 id floofos >/dev/null 2>&1 || useradd -m -s /bin/bash floofos
 echo "floofos:floofos" | chpasswd
 echo "root:floofos" | chpasswd
-usermod -aG sudo,netdev,bird,vpp floofos 2>/dev/null || true
+usermod -aG netdev,bird,vpp floofos 2>/dev/null || true
 usermod -aG bird,vpp root 2>/dev/null || true
 
 [ -f /etc/skel/.bashrc ] && cp /etc/skel/.bashrc /home/floofos/.bashrc && chown floofos:floofos /home/floofos/.bashrc
