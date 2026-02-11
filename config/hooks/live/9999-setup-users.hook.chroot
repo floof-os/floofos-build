@@ -3,7 +3,7 @@
 echo "root:floofos" | chpasswd
 
 if ! id floofos >/dev/null 2>&1; then
-    useradd -m -s /bin/bash -G sudo,netdev floofos
+    useradd -m -s /bin/bash -G netdev floofos
     echo "floofos:floofos" | chpasswd
 fi
 
