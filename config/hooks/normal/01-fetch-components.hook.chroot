@@ -153,9 +153,8 @@ chmod 755 /var/log/floofctl
 
 echo "" > /etc/motd
 rm -rf /etc/update-motd.d/* /etc/motd.d/* /etc/debian_version 2>/dev/null || true
-BUILD_DATE=$(date +%Y%m%d)
-echo "FloofOS-1.0-${BUILD_DATE}-amd64" > /etc/floofos-version
-echo "1.0" > /etc/floofos-release
+echo "FloofOS-1.0.0-rc-amd64" > /etc/floofos-version
+echo "1.0.0-rc" > /etc/floofos-release
 
 rm -rf /root/go /tmp/* 2>/dev/null || true
 apt-get clean

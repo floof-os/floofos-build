@@ -24,10 +24,9 @@ docker run --privileged --rm \
     -v "$(pwd):/build" \
     $IMAGE_NAME
 
-VERSION="1.0"
+VERSION="1.0.0-rc"
 ARCH="amd64"
-BUILD_DATE=$(date +%Y%m%d)
-FULL_VERSION="FloofOS-${VERSION}-${BUILD_DATE}"
+FULL_VERSION="FloofOS-${VERSION}"
 ISO_NAME="${FULL_VERSION}-${ARCH}.iso"
 
 if [ -f floofos-core-amd64.hybrid.iso ]; then
