@@ -32,7 +32,7 @@ echo "deb [signed-by=/usr/share/keyrings/fdio-archive-keyring.gpg] https://packa
 
 apt-get update || true
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    bird2 pathvector vpp=25.10* vpp-plugin-core=25.10* vpp-plugin-dpdk=25.10* dpdk || true
+    bird2 pathvector vpp=25.10-release vpp-plugin-core=25.10-release vpp-plugin-dpdk=25.10-release dpdk || true
 
 git clone --depth 1 https://github.com/floof-os/floofos-core.git /tmp/floofos-core 2>/dev/null || true
 if [ -d /tmp/floofos-core ]; then
