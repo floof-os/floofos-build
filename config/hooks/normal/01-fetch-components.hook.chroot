@@ -29,8 +29,15 @@ echo "deb [signed-by=/usr/share/keyrings/pathvector.asc] https://repo.pathvector
 
 curl -s https://packagecloud.io/install/repositories/fdio/release/script.deb.sh | os=debian dist=bookworm bash
 
+mkdir -p /etc/apt/preferences.d
+cat > /etc/apt/preferences.d/vpp.pref <<'EOF'
+Package: vpp libvpp* vpp-* python3-vpp*
+Pin: version 25.10-release
+Pin-Priority: 1001
+EOF
+
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    bird2 pathvector vpp=25.10-release vpp-plugin-core=25.10-release vpp-plugin-dpdk=25.10-release dpdk
+    bird2 pathvector vpp vpp-plugin-core vpp-plugin-dpdk dpdk
 
 git clone --depth 1 https://github.com/floof-os/floofos-core.git /tmp/floofos-core 2>/dev/null || true
 if [ -d /tmp/floofos-core ]; then
