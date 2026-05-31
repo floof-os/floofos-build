@@ -27,12 +27,10 @@ echo "deb [signed-by=/usr/share/keyrings/cznic-labs-pkg.gpg] https://pkg.labs.ni
 curl -sL https://repo.pathvector.io/pgp.asc > /usr/share/keyrings/pathvector.asc || true
 echo "deb [signed-by=/usr/share/keyrings/pathvector.asc] https://repo.pathvector.io/apt/ stable main" > /etc/apt/sources.list.d/pathvector.list
 
-curl -sL https://packagecloud.io/fdio/release/gpgkey | gpg --dearmor > /usr/share/keyrings/fdio-archive-keyring.gpg || true
-echo "deb [signed-by=/usr/share/keyrings/fdio-archive-keyring.gpg] https://packagecloud.io/fdio/release/debian bookworm main" > /etc/apt/sources.list.d/vpp.list
+curl -s https://packagecloud.io/install/repositories/fdio/release/script.deb.sh | os=debian dist=bookworm bash
 
-apt-get update || true
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    bird2 pathvector vpp=25.10-release vpp-plugin-core=25.10-release vpp-plugin-dpdk=25.10-release dpdk || true
+    bird2 pathvector vpp=25.10-release vpp-plugin-core=25.10-release vpp-plugin-dpdk=25.10-release dpdk
 
 git clone --depth 1 https://github.com/floof-os/floofos-core.git /tmp/floofos-core 2>/dev/null || true
 if [ -d /tmp/floofos-core ]; then
