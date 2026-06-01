@@ -60,13 +60,18 @@ if [ -f /usr/local/bin/vpp-dpdk-bind.sh ]; then
     rm -f /usr/local/bin/vpp-dpdk-bind.sh /usr/local/bin/vpp-dpdk-bind.sh.x.c
 fi
 
-git clone --depth 1 https://github.com/floof-os/floofos-cli.git /tmp/floofos-cli 2>/dev/null || true
-if [ -d /tmp/floofos-cli ]; then
-        cd /tmp/floofos-cli
-    /usr/local/go/bin/go build -o /usr/bin/floof-cli ./cmd/floofctl 2>/dev/null || true
-    chmod +x /usr/bin/floof-cli 2>/dev/null || true
-        cd /
-        rm -rf /tmp/floofos-cli
+git clone --depth 1 https://github.com/floof-os/floofos-cli.git /tmp/floofos-cli
+cd /tmp/floofos-cli
+export CGO_ENABLED=0
+export GOPROXY=https://proxy.golang.org,direct
+/usr/local/go/bin/go mod download
+/usr/local/go/bin/go build -o /usr/bin/floof-cli ./cmd/floofctl
+chmod +x /usr/bin/floof-cli
+cd /
+rm -rf /tmp/floofos-cli
+if [ ! -x /usr/bin/floof-cli ]; then
+    echo "FATAL: /usr/bin/floof-cli was not built — aborting ISO build" >&2
+    exit 1
 fi
 
 cd /opt
