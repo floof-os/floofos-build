@@ -32,7 +32,7 @@ curl -s https://packagecloud.io/install/repositories/fdio/release/script.deb.sh 
 mkdir -p /etc/apt/preferences.d
 cat > /etc/apt/preferences.d/vpp.pref <<'EOF'
 Package: vpp libvpp* vpp-* python3-vpp*
-Pin: version 25.10-release
+Pin: version 26.06-release
 Pin-Priority: 1001
 EOF
 
