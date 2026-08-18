@@ -21,11 +21,8 @@ rm go1.24.0.linux-amd64.tar.gz
 export PATH=$PATH:/usr/local/go/bin
 export GOPATH=/root/go
 
-wget -q -O /usr/share/keyrings/cznic-labs-pkg.gpg https://pkg.labs.nic.cz/gpg || true
+curl -fsSL -o /usr/share/keyrings/cznic-labs-pkg.gpg https://pkg.labs.nic.cz/gpg
 echo "deb [signed-by=/usr/share/keyrings/cznic-labs-pkg.gpg] https://pkg.labs.nic.cz/bird2 bookworm main" > /etc/apt/sources.list.d/cznic-labs-bird2.list
-
-curl -sL https://repo.pathvector.io/pgp.asc > /usr/share/keyrings/pathvector.asc || true
-echo "deb [signed-by=/usr/share/keyrings/pathvector.asc] https://repo.pathvector.io/apt/ stable main" > /etc/apt/sources.list.d/pathvector.list
 
 curl -s https://packagecloud.io/install/repositories/fdio/release/script.deb.sh | os=debian dist=bookworm bash
 
@@ -36,8 +33,21 @@ Pin: version 26.06-release
 Pin-Priority: 1001
 EOF
 
+apt-get update
+
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    bird2 pathvector vpp vpp-plugin-core vpp-plugin-dpdk dpdk
+    bird2 vpp vpp-plugin-core vpp-plugin-dpdk dpdk
+
+PATHVECTOR_VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/natesales/pathvector/releases/latest | sed 's#.*/tag/v##')
+[ -n "$PATHVECTOR_VERSION" ]
+PATHVECTOR_URL="https://github.com/natesales/pathvector/releases/download/v${PATHVECTOR_VERSION}"
+PATHVECTOR_DEB="pathvector-${PATHVECTOR_VERSION}-linux-amd64.deb"
+PATHVECTOR_SUMS="pathvector_${PATHVECTOR_VERSION}_checksums.txt"
+curl -fsSL -o "/tmp/${PATHVECTOR_DEB}" "${PATHVECTOR_URL}/${PATHVECTOR_DEB}"
+curl -fsSL -o "/tmp/${PATHVECTOR_SUMS}" "${PATHVECTOR_URL}/${PATHVECTOR_SUMS}"
+(cd /tmp && sha256sum --ignore-missing -c "${PATHVECTOR_SUMS}")
+dpkg -i "/tmp/${PATHVECTOR_DEB}"
+rm -f "/tmp/${PATHVECTOR_DEB}" "/tmp/${PATHVECTOR_SUMS}"
 
 git clone --depth 1 https://github.com/floof-os/floofos-core.git /tmp/floofos-core 2>/dev/null || true
 if [ -d /tmp/floofos-core ]; then
