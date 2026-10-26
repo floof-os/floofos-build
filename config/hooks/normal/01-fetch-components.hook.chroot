@@ -10,7 +10,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     firmware-linux firmware-misc-nonfree gnupg curl wget git \
     openssh-server net-tools iproute2 iputils-ping traceroute tcpdump dnsutils \
     ca-certificates locales tzdata chrony ethtool iftop bmon mtr \
-    htop iotop sysstat procps rsyslog nftables fail2ban snmp snmpd \
+    htop iotop sysstat procps rsyslog logrotate nftables fail2ban snmp snmpd \
     libsnmp-dev libnl-3-dev libnl-route-3-dev systemd-sysv \
     parted dosfstools grub-efi-amd64 grub-pc-bin uuid-runtime shc wireguard-tools
 
@@ -162,12 +162,14 @@ kernel:
   learn: true
 EOF
 
-systemctl enable netns-dataplane rsyslog chrony ssh-dataplane bird-dataplane vpp-dpdk-bind vpp-auto-config vpp floofos-boot-banner 2>/dev/null || true
+systemctl enable netns-dataplane rsyslog chrony-dataplane ssh-dataplane bird-dataplane vpp-dpdk-bind vpp-auto-config vpp floofos-boot-banner 2>/dev/null || true
 
-for svc in NetworkManager systemd-networkd bird snmpd nftables; do
+for svc in NetworkManager systemd-networkd bird snmpd nftables ssh chrony; do
     systemctl disable $svc 2>/dev/null || true
     systemctl mask $svc 2>/dev/null || true
 done
+
+systemctl mask ssh.socket 2>/dev/null || true
 
 chmod +x /usr/local/bin/* 2>/dev/null || true
 chmod +x /usr/local/sbin/* 2>/dev/null || true
