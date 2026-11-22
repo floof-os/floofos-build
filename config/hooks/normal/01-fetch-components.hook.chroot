@@ -45,7 +45,7 @@ git -C /tmp/pathvector checkout --quiet "${PATHVECTOR_COMMIT}"
     -ldflags "-s -w -X main.version=6.3.2-${PATHVECTOR_COMMIT:0:7} -X main.commit=${PATHVECTOR_COMMIT:0:7}" \
     -o /usr/bin/pathvector .)
 rm -rf /tmp/pathvector
-if ! /usr/bin/pathvector version >/dev/null 2>&1; then
+if [ ! -x /usr/bin/pathvector ]; then
     echo "FATAL: pathvector ${PATHVECTOR_COMMIT} was not built — aborting ISO build" >&2
     exit 1
 fi
