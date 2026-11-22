@@ -38,16 +38,17 @@ apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     bird2 vpp vpp-plugin-core vpp-plugin-dpdk dpdk python3-vpp-api
 
-PATHVECTOR_VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/natesales/pathvector/releases/latest | sed 's#.*/tag/v##')
-[ -n "$PATHVECTOR_VERSION" ]
-PATHVECTOR_URL="https://github.com/natesales/pathvector/releases/download/v${PATHVECTOR_VERSION}"
-PATHVECTOR_DEB="pathvector-${PATHVECTOR_VERSION}-linux-amd64.deb"
-PATHVECTOR_SUMS="pathvector_${PATHVECTOR_VERSION}_checksums.txt"
-curl -fsSL -o "/tmp/${PATHVECTOR_DEB}" "${PATHVECTOR_URL}/${PATHVECTOR_DEB}"
-curl -fsSL -o "/tmp/${PATHVECTOR_SUMS}" "${PATHVECTOR_URL}/${PATHVECTOR_SUMS}"
-(cd /tmp && sha256sum --ignore-missing -c "${PATHVECTOR_SUMS}")
-dpkg -i "/tmp/${PATHVECTOR_DEB}"
-rm -f "/tmp/${PATHVECTOR_DEB}" "/tmp/${PATHVECTOR_SUMS}"
+PATHVECTOR_COMMIT=b11cd26a25ef7aa4cba79a83fe838bcbd40bfb18
+git clone https://github.com/natesales/pathvector.git /tmp/pathvector
+git -C /tmp/pathvector checkout --quiet "${PATHVECTOR_COMMIT}"
+(cd /tmp/pathvector && CGO_ENABLED=0 GOPROXY=https://proxy.golang.org,direct /usr/local/go/bin/go build \
+    -ldflags "-s -w -X main.version=6.3.2-${PATHVECTOR_COMMIT:0:7} -X main.commit=${PATHVECTOR_COMMIT:0:7}" \
+    -o /usr/bin/pathvector .)
+rm -rf /tmp/pathvector
+if ! /usr/bin/pathvector version >/dev/null 2>&1; then
+    echo "FATAL: pathvector ${PATHVECTOR_COMMIT} was not built — aborting ISO build" >&2
+    exit 1
+fi
 
 git clone --depth 1 https://github.com/floof-os/floofos-core.git /tmp/floofos-core 2>/dev/null || true
 if [ -d /tmp/floofos-core ]; then
@@ -152,14 +153,10 @@ usermod -aG bird,vpp root 2>/dev/null || true
 
 rm -f /etc/sudoers.d/live 2>/dev/null || true
 
-pathvector generate 2>/dev/null || true
-
-cat > /etc/pathvector.yml << 'EOF'
-default-route: false
-
-kernel:
-  learn: true
-EOF
+if ! pathvector generate --no-configure; then
+    echo "FATAL: pathvector could not generate the initial BIRD configuration — aborting ISO build" >&2
+    exit 1
+fi
 
 systemctl enable netns-dataplane rsyslog chrony-dataplane ssh-dataplane bird-dataplane vpp-dpdk-bind vpp-auto-config vpp floofos-boot-banner 2>/dev/null || true
 
