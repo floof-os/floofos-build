@@ -28,4 +28,7 @@ lb config noauto \
     --memtest none \
     --win32-loader false \
 
+FLOOFOS_VERSION="$(cat VERSION)"
+echo "FLOOFOS_VERSION=${FLOOFOS_VERSION}" > config/environment.chroot
+
 lb build

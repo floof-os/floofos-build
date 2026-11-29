@@ -1,0 +1,22 @@
+diff --git a/pkg/config/config.go b/pkg/config/config.go
+--- a/pkg/config/config.go
++++ b/pkg/config/config.go
+@@ -130,6 +130,7 @@
+ 	AllowLocalAS           *bool     `yaml:"allow-local-as" description:"Should routes originated by the local ASN be accepted?" default:"false"`
+ 	AddPathTx              *bool     `yaml:"add-path-tx" description:"Enable BGP additional paths on export?" default:"false"`
+ 	AddPathRx              *bool     `yaml:"add-path-rx" description:"Enable BGP additional paths on import?" default:"false"`
++	ImportTable            *bool     `yaml:"import-table" description:"Keep received routes before import filters (BIRD import table)" default:"false"`
+ 	ImportNextHop          *string   `yaml:"import-next-hop" description:"Rewrite the BGP next hop before importing routes learned from this peer" default:"-"`
+ 	ExportNextHop          *string   `yaml:"export-next-hop" description:"Rewrite the BGP next hop before announcing routes to this peer" default:"-"`
+ 	Confederation          *int      `yaml:"confederation" description:"BGP confederation (RFC 5065)" default:"-"`
+diff --git a/pkg/embed/templates/peer.tmpl b/pkg/embed/templates/peer.tmpl
+--- a/pkg/embed/templates/peer.tmpl
++++ b/pkg/embed/templates/peer.tmpl
+@@ -67,6 +67,7 @@
+     {{ range $i, $af := $protocols }}
+     ipv{{ $af }} {
+         {{ if BoolDeref $global.KeepFiltered }}import keep filtered;{{ end }}
++        {{ if BoolDeref $peer.ImportTable }}import table on;{{ end }}
+         import limit AS{{ $peer.ASN }}_{{ $peer.ProtocolName }}_IMPORT_v{{ $af }} action {{ $peer.ImportLimitTripAction }};
+ 
+         {{ if (or (and (IntDeref $peer.ReceiveLimit4) (eq $af "4")) (and (IntDeref $peer.ReceiveLimit6) (eq $af "6"))) }}

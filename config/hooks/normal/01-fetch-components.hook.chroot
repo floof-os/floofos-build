@@ -2,6 +2,11 @@
 
 set -e
 
+if [ -z "${FLOOFOS_VERSION}" ]; then
+    echo "FATAL: FLOOFOS_VERSION is not set (entrypoint.sh writes it from VERSION) — aborting ISO build" >&2
+    exit 1
+fi
+
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     sudo bash-completion python3-pip python3-venv micro vim nano \
@@ -12,7 +17,8 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     ca-certificates locales tzdata chrony ethtool iftop bmon mtr \
     htop iotop sysstat procps rsyslog logrotate nftables fail2ban snmp snmpd \
     libsnmp-dev libnl-3-dev libnl-route-3-dev systemd-sysv \
-    parted dosfstools grub-efi-amd64 grub-pc-bin uuid-runtime shc wireguard-tools
+    parted dosfstools grub-efi-amd64 grub-pc-bin uuid-runtime shc wireguard-tools bgpq4 \
+    inetutils-telnetd
 
 cd /tmp
 wget -q https://go.dev/dl/go1.27.3.linux-amd64.tar.gz
@@ -41,8 +47,9 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
 PATHVECTOR_COMMIT=b11cd26a25ef7aa4cba79a83fe838bcbd40bfb18
 git clone https://github.com/natesales/pathvector.git /tmp/pathvector
 git -C /tmp/pathvector checkout --quiet "${PATHVECTOR_COMMIT}"
+git -C /tmp/pathvector apply /tmp/floofos-patches/pathvector-import-table.patch
 (cd /tmp/pathvector && CGO_ENABLED=0 GOPROXY=https://proxy.golang.org,direct /usr/local/go/bin/go build \
-    -ldflags "-s -w -X main.version=6.3.2-${PATHVECTOR_COMMIT:0:7} -X main.commit=${PATHVECTOR_COMMIT:0:7}" \
+    -ldflags "-s -w -X main.version=6.3.2-${PATHVECTOR_COMMIT:0:7}+floofos -X main.commit=${PATHVECTOR_COMMIT:0:7}" \
     -o /usr/bin/pathvector .)
 rm -rf /tmp/pathvector
 if [ ! -x /usr/bin/pathvector ]; then
@@ -114,7 +121,7 @@ deactivate
 cd /
 /etc/vppcfg/.venv/bin/python -c "from vppcfg.vppcfg import main"
 
-mkdir -p /var/log/vpp /var/log/floofctl /etc/floofctl /etc/vpp/config /etc/nftables.d /var/run/agentx
+mkdir -p /var/log/vpp /var/log/floofctl /var/log/floofos /etc/floofctl /etc/vpp/config /etc/nftables.d /var/run/agentx
 mkdir -p /etc/floofos-config/commits
 
 [ -f /etc/network/interfaces ] && mv /etc/network/interfaces /etc/network/interfaces.orig
@@ -142,14 +149,16 @@ sed -i 's/^PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
 
 rm -f /etc/ssh/ssh_host_*
 
-id floofos >/dev/null 2>&1 || useradd -m -s /bin/bash floofos
+grep -qx /usr/local/bin/cli /etc/shells || echo /usr/local/bin/cli >> /etc/shells
+id floofos >/dev/null 2>&1 || useradd -m -s /usr/local/bin/cli floofos
+usermod -s /usr/local/bin/cli floofos
 echo "floofos:floofos" | chpasswd
 echo "root:floofos" | chpasswd
 usermod -aG netdev,bird,vpp floofos 2>/dev/null || true
 usermod -aG bird,vpp root 2>/dev/null || true
-
-[ -f /etc/skel/.bashrc ] && cp /etc/skel/.bashrc /home/floofos/.bashrc && chown floofos:floofos /home/floofos/.bashrc
-[ -f /etc/skel/.bash_aliases ] && cp /etc/skel/.bash_aliases /home/floofos/.bash_aliases && chown floofos:floofos /home/floofos/.bash_aliases
+chmod 0440 /etc/sudoers.d/cli-floofos
+grep -q '^account[[:space:]][[:space:]]*required[[:space:]][[:space:]]*pam_access.so' /etc/pam.d/login || echo 'account  required       pam_access.so' >> /etc/pam.d/login
+grep -qx -- '-:root:ALL EXCEPT LOCAL' /etc/security/access.conf || echo '-:root:ALL EXCEPT LOCAL' >> /etc/security/access.conf
 
 rm -f /etc/sudoers.d/live 2>/dev/null || true
 
@@ -158,9 +167,9 @@ if ! pathvector generate --no-configure; then
     exit 1
 fi
 
-systemctl enable netns-dataplane rsyslog chrony-dataplane ssh-dataplane bird-dataplane vpp-dpdk-bind vpp-auto-config vpp floofos-boot-banner 2>/dev/null || true
+systemctl enable netns-dataplane rsyslog chrony-dataplane ssh-dataplane bird-dataplane vpp-dpdk-bind vpp-auto-config vpp floofos-boot-progress floofos-eventd nftables-dataplane fail2ban 2>/dev/null || true
 
-for svc in NetworkManager systemd-networkd bird snmpd nftables ssh chrony; do
+for svc in NetworkManager systemd-networkd bird snmpd nftables ssh chrony inetutils-inetd; do
     systemctl disable $svc 2>/dev/null || true
     systemctl mask $svc 2>/dev/null || true
 done
@@ -173,8 +182,9 @@ chmod 755 /var/log/floofctl
 
 echo "" > /etc/motd
 rm -rf /etc/update-motd.d/* /etc/motd.d/* /etc/debian_version 2>/dev/null || true
-echo "FloofOS-1.0.0-rc-amd64" > /etc/floofos-version
-echo "1.0.0-rc" > /etc/floofos-release
+echo "FloofOS-${FLOOFOS_VERSION}-amd64" > /etc/floofos-version
+echo "${FLOOFOS_VERSION}" > /etc/floofos-release
+sed -i --follow-symlinks "s/@VERSION@/${FLOOFOS_VERSION}/g" /etc/os-release /etc/lsb-release
 
 rm -rf /root/go /tmp/* 2>/dev/null || true
 apt-get clean

@@ -11,7 +11,7 @@ set -e
 IMAGE_NAME="floofos-builder"
 
 echo "Cleaning previous build"
-rm -rf .build auto/config.build binary binary.* cache chroot chroot.* config/binary config/bootstrap config/chroot config/common config/source .stage live-image* *.iso *.img *.list *.packages 2>/dev/null || true
+rm -rf .build auto/config.build binary binary.* cache chroot chroot.* config/binary config/bootstrap config/chroot config/common config/source config/environment.chroot .stage live-image* *.iso *.img *.list *.packages 2>/dev/null || true
 
 echo "Making auto/config executable"
 chmod +x auto/config
@@ -24,7 +24,7 @@ docker run --privileged --rm \
     -v "$(pwd):/build" \
     $IMAGE_NAME
 
-VERSION="1.0.0-rc"
+VERSION="$(cat VERSION)"
 ARCH="amd64"
 FULL_VERSION="FloofOS-${VERSION}"
 ISO_NAME="${FULL_VERSION}-${ARCH}.iso"

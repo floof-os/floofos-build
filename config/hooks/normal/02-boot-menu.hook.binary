@@ -1,0 +1,17 @@
+#!/bin/sh
+
+# FloofOS - Fast Line-rate Offload On Fabric Operating System
+# Copyright (C) 2025 FloofOS Networks <dev@floofos.io>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License.
+
+set -e
+
+for module in menu.c32 libutil.c32 libcom32.c32 ldlinux.c32; do
+    cp /usr/lib/syslinux/modules/bios/${module} isolinux/
+done
+
+sed -i "s/@VERSION@/$(cat ../VERSION)/g" isolinux/menu.cfg
+rm -f isolinux/splash.png
