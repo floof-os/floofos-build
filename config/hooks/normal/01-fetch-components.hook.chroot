@@ -17,7 +17,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     ca-certificates locales tzdata chrony ethtool iftop bmon mtr \
     htop iotop sysstat procps rsyslog logrotate nftables fail2ban snmp snmpd \
     libsnmp-dev libnl-3-dev libnl-route-3-dev systemd-sysv \
-    parted dosfstools grub-efi-amd64 grub-pc-bin uuid-runtime shc wireguard-tools bgpq4 \
+    parted dosfstools grub-efi-amd64 grub-pc-bin uuid-runtime shc wireguard-tools bgpq4 ipmitool \
     inetutils-telnetd
 
 cd /tmp
